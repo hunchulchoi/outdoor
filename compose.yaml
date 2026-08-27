@@ -1,0 +1,24 @@
+services:
+  web:
+    build:
+      context: .
+    ports:
+      - "8080:80"
+    develop:
+      watch:
+        - action: sync
+          path: ./index.html
+          target: /usr/share/nginx/html/index.html
+        - action: sync
+          path: ./styles.css
+          target: /usr/share/nginx/html/styles.css
+        - action: sync
+          path: ./app.js
+          target: /usr/share/nginx/html/app.js
+        - action: sync
+          path: ./assets
+          target: /usr/share/nginx/html/assets
+        - action: rebuild
+          path: ./nginx.conf
+        - action: rebuild
+          path: ./Dockerfile
