@@ -20,8 +20,10 @@
 - PostgreSQL stores money as integer KRW and timestamps as timezone-aware values.
 - PostgreSQL usage must remain portable to Supabase: standard SQL first, explicit migrations, and one `DATABASE_URL` boundary.
 - MinIO object keys, never deployment-specific public URLs, are stored in PostgreSQL.
+- Every uploaded image is resized locally with `sharp`; public pages serve optimized variants, never raw uploads.
 - PG and SMS use official test environments or mocks when live approval is unavailable.
 - Every required feature has an automated test or a documented external-service verification scenario.
+- Browser-native `alert()`, `confirm()`, and `prompt()` are forbidden; use accessible in-app dialogs, toasts, and inline errors.
 - `/admin/verification` is admin-only and must never expose secrets, full personal data, database reset, or bulk-delete controls.
 - All runtime services run in Docker behind the existing Traefik network.
 - Source, migrations, tests, runbooks, and deliverables remain in the client-owned repository.
@@ -327,6 +329,7 @@ git commit -m "feat: add Kakao and admin authentication"
 - Create: `src/modules/catalog/service.ts`
 - Create: `src/modules/catalog/media-store.ts`
 - Create: `src/modules/catalog/minio-media-store.ts`
+- Create: `src/modules/catalog/image-processor.ts`
 - Create: `app/admin/(protected)/layout.tsx`
 - Create: `app/admin/(protected)/campsites/page.tsx`
 - Create: `app/admin/(protected)/campsites/actions.ts`
@@ -336,7 +339,8 @@ git commit -m "feat: add Kakao and admin authentication"
 - Modify: `compose.yaml`
 
 **Interfaces:**
-- Produces: `CatalogService.createCampsite(input): Promise<Campsite>`; `MediaStore.put(input): Promise<{ key: string }>`; `MediaStore.get(key): Promise<ReadableStream>`
+- Produces: `CatalogService.createCampsite(input): Promise<Campsite>`; `ImageProcessor.process(input): Promise<ImageVariant[]>`; `MediaStore.put(input): Promise<{ key: string }>`; `MediaStore.get(key): Promise<ReadableStream>`
+- `ImageVariant = { kind: "thumbnail" | "card" | "detail"; width: number; height: number; contentType: "image/webp"; bytes: Uint8Array }`
 - `CreateCampsiteInput` contains `name`, `slug`, `summary`, `description`, `address`, `latitude`, `longitude`, `checkInTime`, `checkOutTime`, and `status`
 
 - [ ] **Step 1: Write failing catalog validation tests**
@@ -349,6 +353,15 @@ it("rejects duplicate slugs and non-image uploads", async () => {
   await expect(media.put({ name: "note.txt", type: "text/plain", bytes }))
     .rejects.toMatchObject({ code: "UNSUPPORTED_MEDIA_TYPE" });
 });
+
+it("rotates and resizes a large upload without enlarging small images", async () => {
+  const large = await processor.process(largeExifRotatedJpeg);
+  expect(large.map((item) => [item.kind, item.width])).toEqual([
+    ["thumbnail", 480], ["card", 960], ["detail", 1600],
+  ]);
+  const small = await processor.process(small640PixelPng);
+  expect(Math.max(...small.map((item) => item.width))).toBe(640);
+});
 ```
 
 - [ ] **Step 2: Verify tests fail**
@@ -359,7 +372,7 @@ Expected: FAIL because catalog and media adapters are absent.
 
 - [ ] **Step 3: Implement catalog service and MinIO boundary**
 
-Accept JPEG, PNG, and WebP up to 10 MB. Generate keys in `campsites/<campsite-id>/<uuid>.<ext>` form. Store the key, alt text, dimensions, and display order in PostgreSQL. Serve media through a same-origin read route or short-lived signed URL; never expose MinIO admin credentials.
+Accept JPEG, PNG, and WebP up to 10 MB and enforce a decoded-pixel ceiling. Use local `sharp` processing to apply EXIF rotation, strip metadata, and emit WebP variants at maximum widths 480, 960, and 1600 without upscaling. Generate keys in `campsites/<campsite-id>/<uuid>/<variant>.webp` form. Store each key, variant, alt text, actual dimensions, and display order in PostgreSQL. Serve only optimized variants through a same-origin read route or short-lived signed URL; never expose raw uploads or MinIO admin credentials.
 
 - [ ] **Step 4: Build the consolidated admin editor**
 
@@ -828,7 +841,7 @@ Add read-only connectivity checks for PostgreSQL, MinIO, Kakao configuration, PG
 
 - [ ] **Step 4: Implement the acceptance journeys**
 
-Automate discovery through Kakao mock login, checkout, mock card confirmation, operator confirmation, SMS evidence, customer history, cancellation request, operator full refund, and refund failure/retry. Add accessibility assertions for names, keyboard focus, dialog behavior, and status announcements.
+Automate discovery through Kakao mock login, checkout, mock card confirmation, operator confirmation, SMS evidence, customer history, cancellation request, operator full refund, and refund failure/retry. Add accessibility assertions for names, keyboard focus, Escape/cancel dialog behavior, and status announcements. Add a static source guard that fails if application code calls browser-native `alert`, `confirm`, or `prompt`.
 
 - [ ] **Step 5: Run the entire test matrix**
 

@@ -1,5 +1,10 @@
 .git
-.agents
-.codex
-compose.yaml
-README.md
+.worktrees
+.superpowers
+.next
+node_modules
+npm-debug.log
+playwright-report
+test-results
+.env*
+!.env.example

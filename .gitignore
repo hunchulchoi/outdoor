@@ -2,9 +2,10 @@
 .superpowers/
 node_modules/
 .next/
+.cache/
+*.tsbuildinfo
 playwright-report/
 test-results/
 .env
 .env.*
 !.env.example
-
