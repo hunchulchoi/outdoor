@@ -2,23 +2,24 @@ services:
   web:
     build:
       context: .
-    ports:
-      - "8080:80"
+    expose:
+      - "3000"
     develop:
       watch:
         - action: sync
           path: ./index.html
-          target: /usr/share/nginx/html/index.html
+          target: /app/index.html
         - action: sync
           path: ./styles.css
-          target: /usr/share/nginx/html/styles.css
+          target: /app/styles.css
         - action: sync
           path: ./app.js
-          target: /usr/share/nginx/html/app.js
+          target: /app/app.js
         - action: sync
           path: ./assets
-          target: /usr/share/nginx/html/assets
-        - action: rebuild
-          path: ./nginx.conf
+          target: /app/assets
+        - action: sync+restart
+          path: ./server.js
+          target: /app/server.js
         - action: rebuild
           path: ./Dockerfile

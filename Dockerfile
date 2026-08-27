@@ -1,7 +1,8 @@
-FROM nginx:1.27-alpine
+FROM node:22-alpine
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html styles.css app.js /usr/share/nginx/html/
-COPY assets/ /usr/share/nginx/html/assets/
+WORKDIR /app
+COPY server.js index.html styles.css app.js ./
+COPY assets/ ./assets/
 
-EXPOSE 80
+EXPOSE 3000
+CMD ["node", "server.js"]
