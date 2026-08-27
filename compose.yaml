@@ -4,6 +4,15 @@ services:
       context: .
     expose:
       - "3000"
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_default"
+      - "traefik.http.routers.outdoor.rule=Host(`outdoor.devfor.link`)"
+      - "traefik.http.routers.outdoor.entrypoints=web,websecure"
+      - "traefik.http.routers.outdoor.tls=true"
+      - "traefik.http.services.outdoor.loadbalancer.server.port=3000"
     develop:
       watch:
         - action: sync
@@ -23,3 +32,8 @@ services:
           target: /app/server.js
         - action: rebuild
           path: ./Dockerfile
+
+networks:
+  traefik:
+    external: true
+    name: traefik_default
