@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { GET } from "@/app/api/health/route";
 
 describe("GET /api/health", () => {
+  afterEach(() => {
+    delete process.env.APP_VERSION;
+  });
   it("returns service status without configuration secrets", async () => {
     const response = await GET();
 
@@ -23,6 +26,5 @@ describe("GET /api/health", () => {
       status: "ok",
       version: "2026.09.1",
     });
-    delete process.env.APP_VERSION;
   });
 });

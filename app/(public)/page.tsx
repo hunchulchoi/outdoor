@@ -53,7 +53,13 @@ export default function HomePage() {
             <div><p className="eyebrow dark">CURATED STAYS</p><h2 id="curated-title">지금, 가기 좋은 곳</h2></div>
             <p>필드 에디터가 직접 고른<br />계절에 꼭 맞는 캠핑 스테이</p>
           </div>
-          <div className="filter-preview" aria-label="추천 조건"><span className="active">전체</span><span>숲속</span><span>물가</span><span>반려동물</span><span>차박</span></div>
+          <nav className="filter-preview" aria-label="추천 조건">
+            <Link className="active" href="/search">전체 캠핑장 보기</Link>
+            <Link href="/search?tag=%EC%88%B2%EC%86%8D">숲속 캠핑장 보기</Link>
+            <Link href="/search?tag=%EB%AC%BC%EA%B0%80">물가 캠핑장 보기</Link>
+            <Link href="/search?tag=%EB%B0%98%EB%A0%A4%EB%8F%99%EB%AC%BC">반려동물 캠핑장 보기</Link>
+            <Link href="/search?tag=%EC%B0%A8%EB%B0%95">차박 캠핑장 보기</Link>
+          </nav>
           <div className="stay-grid">
             {stays.map((stay) => (
               <article className="stay-card" key={stay.title}>
@@ -74,6 +80,7 @@ export default function HomePage() {
           <div className="field-art" aria-hidden="true"><span /></div>
         </section>
       </main>
+      <footer id="about"><strong>FEELD</strong><span>밖에서 보내는 좋은 하루를 큐레이션합니다.</span></footer>
     </>
   );
 }

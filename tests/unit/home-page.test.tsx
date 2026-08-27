@@ -11,5 +11,6 @@ describe("public home page", () => {
     expect(screen.getByRole("search", { name: "캠핑장 검색" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "캠핑장 검색하기" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "지금, 가기 좋은 곳" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "물가 캠핑장 보기" })).toHaveAttribute("href", "/search?tag=%EB%AC%BC%EA%B0%80");
   });
 });

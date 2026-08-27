@@ -1,14 +1,18 @@
 import { z } from "zod";
 
-const baseEnvSchema = z.object({
-  APP_VERSION: z.string().min(1).default("test"),
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-});
+const nodeEnvSchema = z.enum(["development", "test", "production"]);
+const versionSchema = z.string().trim().min(1);
 
-export type BaseEnv = z.infer<typeof baseEnvSchema>;
+export type BaseEnv = {
+  APP_VERSION: string;
+  NODE_ENV: "development" | "test" | "production";
+};
 
 export function parseBaseEnv(input: Record<string, string | undefined>): BaseEnv {
-  return baseEnvSchema.parse(input);
-}
+  const NODE_ENV = nodeEnvSchema.parse(input.NODE_ENV ?? "development");
+  const APP_VERSION = NODE_ENV === "production"
+    ? versionSchema.parse(input.APP_VERSION)
+    : versionSchema.default("test").parse(input.APP_VERSION);
 
-export const baseEnv = parseBaseEnv(process.env);
+  return { APP_VERSION, NODE_ENV };
+}

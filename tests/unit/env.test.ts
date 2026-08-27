@@ -13,4 +13,10 @@ describe("base environment", () => {
   it("rejects an invalid Node environment", () => {
     expect(() => parseBaseEnv({ NODE_ENV: "preview" })).toThrow();
   });
+
+  it("requires an explicit application version in production", () => {
+    expect(() => parseBaseEnv({ NODE_ENV: "production" })).toThrow();
+    expect(parseBaseEnv({ NODE_ENV: "production", APP_VERSION: "2026.09.1" }))
+      .toEqual({ NODE_ENV: "production", APP_VERSION: "2026.09.1" });
+  });
 });
