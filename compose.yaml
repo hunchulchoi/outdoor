@@ -6,6 +6,7 @@ services:
       - "3000"
     environment:
       APP_VERSION: ${APP_VERSION:-local}
+      DATABASE_URL: ${DATABASE_URL:-postgres://outdoor:lNxOu7yulGaF1aSfGCpvgTD2SO9NqM6xPBXTdjx4TIA@postgres:5432/outdoor}
       NODE_ENV: production
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:3000/api/health"]
@@ -16,6 +17,7 @@ services:
     restart: unless-stopped
     networks:
       - traefik
+      - postgres
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=traefik_default"
@@ -32,3 +34,6 @@ networks:
   traefik:
     external: true
     name: traefik_default
+  postgres:
+    external: true
+    name: postgres_default
